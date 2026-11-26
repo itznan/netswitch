@@ -9,6 +9,9 @@ use tauri::{Manager, WindowEvent};
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            tray::show_main_window(app);
+        }))
         .setup(|app| {
             tray::init_tray(app.handle())?;
             if let Some(window) = app.get_webview_window("main") {

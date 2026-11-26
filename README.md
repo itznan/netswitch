@@ -71,7 +71,7 @@ cargo tauri build
 
 Release artifacts:
 - Standalone executable: `src-tauri/target/release/netswitch.exe`
-- NSIS Installer: `src-tauri/target/release/bundle/nsis/NetSwitch_0.1.0_x64-setup.exe`
+- NSIS Installer: `src-tauri/target/release/bundle/nsis/NetSwitch_<version>_x64-setup.exe`
 
 ---
 
