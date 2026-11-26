@@ -1,0 +1,9 @@
+# NetSwitch | Author: itznan | 2026
+/target/
+/src-tauri/target/
+/src-tauri/gen/schemas/
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db

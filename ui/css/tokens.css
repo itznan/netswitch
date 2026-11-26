@@ -1,0 +1,33 @@
+/* NetSwitch | Author: itznan | 2026 */
+:root {
+  color-scheme: dark;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+
+  --bg: #1c1c1e;
+  --surface: #242427;
+  --surface-hover: #2a2a2e;
+  --surface-menu: #2c2c30;
+  --divider: #323236;
+
+  --text-primary: #f2f2f3;
+  --text-secondary: #a1a1a8;
+
+  --accent: #8cc4f0;
+  --accent-hover: #a5d3f5;
+  --accent-text: #141619;
+  --success: #6ccb5f;
+  --danger: #e06c64;
+  --danger-hover: #eb8079;
+  --error-bg: #2a1d1e;
+  --scrim: rgba(0, 0, 0, 0.56);
+
+  --radius: 8px;
+  --radius-control: 6px;
+  --radius-pill: 9999px;
+
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+}

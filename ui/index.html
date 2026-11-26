@@ -1,0 +1,202 @@
+<!-- NetSwitch | Author: itznan | 2026 -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NetSwitch</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/transitions.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="header-identity">
+          <h1>NetSwitch</h1>
+          <div class="header-status-line">
+            <div id="header-loader" class="t-matrix" data-variant="scan" aria-hidden="true" hidden></div>
+            <span id="adapter-summary" class="header-summary">Scanning...</span>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <button
+            type="button"
+            id="btn-speedtest"
+            class="btn"
+            title="Test active internet speed using Ookla Speedtest CLI"
+          >
+            Speed test
+          </button>
+
+          <button
+            type="button"
+            id="btn-refresh"
+            class="btn-icon"
+            title="Refresh network adapters"
+            aria-label="Refresh network adapters"
+          >
+            <svg id="refresh-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.6M13.5 2.5v2.75h-2.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div class="menu-wrap">
+            <button
+              type="button"
+              id="btn-header-menu"
+              class="btn-icon"
+              title="More options"
+              aria-label="More options"
+              aria-haspopup="menu"
+              aria-expanded="false"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="3.2" cy="8" r="1.2" fill="currentColor"/>
+                <circle cx="8" cy="8" r="1.2" fill="currentColor"/>
+                <circle cx="12.8" cy="8" r="1.2" fill="currentColor"/>
+              </svg>
+            </button>
+            <div id="header-menu" class="menu-popover t-dropdown" data-origin="top-right" role="menu" aria-label="Adapter utilities">
+              <button
+                type="button"
+                id="menu-toggle-virtual"
+                class="menu-item"
+                role="menuitemcheckbox"
+                aria-checked="false"
+              >
+                <span>Show virtual adapters</span>
+                <span id="menu-virtual-check" class="menu-check" aria-hidden="true"></span>
+              </button>
+              <div class="menu-sep" role="separator"></div>
+              <button type="button" id="btn-enable-all" class="menu-item" role="menuitem">Enable all</button>
+              <button type="button" id="btn-reset-priority" class="menu-item" role="menuitem">Reset to automatic priority</button>
+              <button type="button" id="btn-flush-dns" class="menu-item" role="menuitem">Flush DNS</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <div id="error-banner" class="error-bar" role="alert" hidden>
+          <p id="error-message" class="error-text"></p>
+          <div class="error-actions">
+            <button type="button" id="btn-retry" class="btn">Try again</button>
+            <button type="button" id="btn-dismiss-error" class="btn">Dismiss</button>
+          </div>
+        </div>
+
+        <section id="speedtest-panel" class="speedtest-panel t-panel-slide" data-open="false" aria-label="Internet speed test" hidden>
+          <div class="speedtest-top">
+            <div class="speedtest-status">
+              <div id="speedtest-loader" class="t-matrix" data-variant="orbit" data-rounded="true" aria-hidden="true" hidden></div>
+              <p id="speedtest-meta" class="speedtest-meta">Selecting nearest Speedtest server...</p>
+            </div>
+            <div class="speedtest-actions">
+              <button type="button" id="btn-speedtest-install" class="btn btn-primary" hidden>Install Speedtest CLI</button>
+              <button type="button" id="btn-speedtest-stop" class="btn" hidden>Stop</button>
+              <button
+                type="button"
+                id="btn-speedtest-close"
+                class="btn-icon"
+                title="Close speed test"
+                aria-label="Close speed test"
+                hidden
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="speed-progress-track" aria-hidden="true">
+            <div id="speedtest-progress-fill" class="speed-progress-fill"></div>
+          </div>
+
+          <div class="speed-metrics">
+            <div class="speed-metric">
+              <span class="speed-label">Ping</span>
+              <span id="speedtest-ping" class="speed-value t-digit-group">—</span>
+            </div>
+            <div class="speed-metric">
+              <span class="speed-label">Download</span>
+              <span id="speedtest-download" class="speed-value t-digit-group">—</span>
+            </div>
+            <div class="speed-metric">
+              <span class="speed-label">Upload</span>
+              <span id="speedtest-upload" class="speed-value t-digit-group">—</span>
+            </div>
+          </div>
+
+          <p id="speedtest-extra" class="speedtest-footnote" hidden></p>
+        </section>
+
+        <section id="adapter-list" class="adapter-list" aria-label="Network adapters"></section>
+
+        <section id="empty-state" class="empty-panel" hidden>
+          <h2 id="empty-title">No physical network adapters found</h2>
+          <p id="empty-desc">Only virtual adapters exist right now, or Windows did not report any adapters.</p>
+          <div class="empty-actions">
+            <button type="button" id="btn-empty-show-virtual" class="btn btn-primary">Show virtual adapters</button>
+            <button type="button" id="btn-empty-refresh" class="btn">Refresh</button>
+          </div>
+        </section>
+      </main>
+
+      <footer id="disabled-footer" class="app-footer" hidden>
+        Disabled adapters stay off after closing or restart.
+      </footer>
+    </div>
+
+    <div id="confirm-backdrop" class="modal-backdrop" hidden>
+      <div
+        id="confirm-dialog"
+        class="modal-dialog t-modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-body"
+      >
+        <h2 id="confirm-title">Disable last connected adapter?</h2>
+        <p id="confirm-body" class="modal-body"></p>
+        <div class="modal-actions">
+          <button type="button" id="btn-confirm-cancel" class="btn">Cancel</button>
+          <button type="button" id="btn-confirm-proceed" class="btn btn-danger">Disable adapter</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="rename-backdrop" class="modal-backdrop" hidden>
+      <form
+        id="rename-form"
+        class="modal-dialog t-modal t-input-wrap"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="rename-title"
+      >
+        <h2 id="rename-title">Rename adapter</h2>
+        <label class="field-label" for="rename-input">Adapter name</label>
+        <input
+          id="rename-input"
+          class="field-input t-input"
+          type="text"
+          maxlength="255"
+          autocomplete="off"
+          required
+        />
+        <p class="field-hint">Updates the Windows connection name while keeping adapter tracking tied to its hardware GUID.</p>
+        <p id="rename-error" class="field-error t-error-msg"></p>
+        <div class="modal-actions">
+          <button type="button" id="btn-rename-cancel" class="btn">Cancel</button>
+          <button type="submit" id="btn-rename-save" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="live-announcer" class="sr-only" aria-live="polite"></div>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
