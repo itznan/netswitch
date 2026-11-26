@@ -140,6 +140,7 @@ export function createActionHandlers(ctx) {
       if (Array.isArray(result)) {
         ctx.state.generation += 1;
         ctx.state.adapters = result;
+        ctx.state.hasLoaded = true;
       }
       ctx.announce(announceDone);
     } catch (err) {

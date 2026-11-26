@@ -6,8 +6,12 @@ const INNER = [5, 6, 9, 10];
 const TWINKLE = [7, 2, 11, 5, 14, 9, 0, 12, 3, 15, 6, 10, 13, 1, 8, 4];
 
 const streamTimers = new WeakMap();
+const swapTimers = new WeakMap();
+const swapTargets = new WeakMap();
 const closeTimers = new WeakMap();
 const revertTimers = new WeakMap();
+const skelTimers = new WeakMap();
+const reorderTimers = new WeakMap();
 
 function readCssMs(varName, fallback) {
   const val = parseFloat(
@@ -129,6 +133,44 @@ export function streamText(el, text, { animate = true } = {}) {
   step();
 }
 
+export function swapText(el, next, { animate = true } = {}) {
+  if (!el) return;
+  const nextText = String(next ?? "");
+  const currentTarget = swapTargets.has(el) ? swapTargets.get(el) : el.textContent;
+  if (currentTarget === nextText) return;
+
+  swapTargets.set(el, nextText);
+
+  if (!animate || prefersReducedMotion() || !el.isConnected || el.closest("[hidden]")) {
+    const prev = swapTimers.get(el);
+    if (prev) {
+      window.clearTimeout(prev);
+      swapTimers.delete(el);
+    }
+    el.classList.remove("is-exit", "is-enter-start");
+    el.textContent = nextText;
+    return;
+  }
+
+  el.classList.remove("is-enter-start");
+  el.classList.add("is-exit");
+  if (swapTimers.has(el)) return;
+
+  const dur = readCssMs("--text-swap-dur", 150);
+  swapTimers.set(
+    el,
+    window.setTimeout(() => {
+      swapTimers.delete(el);
+      el.textContent = swapTargets.get(el) ?? nextText;
+      el.classList.remove("is-exit");
+      if (!el.isConnected) return;
+      el.classList.add("is-enter-start");
+      void el.offsetHeight;
+      el.classList.remove("is-enter-start");
+    }, dur)
+  );
+}
+
 export function openDropdown(el) {
   const prev = closeTimers.get(el);
   if (prev) {
@@ -210,4 +252,121 @@ export function clearInputError(wrap, input) {
   }
   wrap.classList.remove("is-error");
   input.classList.remove("is-error", "is-shaking");
+}
+
+export function revealSkeleton(stage, skeleton, { animate = true } = {}) {
+  if (!stage) return;
+  if (!animate || prefersReducedMotion() || !stage.isConnected) {
+    const prev = skelTimers.get(stage);
+    if (prev) {
+      window.clearTimeout(prev);
+      skelTimers.delete(stage);
+    }
+    stage.classList.add("is-revealed");
+    if (skeleton) {
+      skeleton.classList.remove("is-pulsing");
+      skeleton.hidden = true;
+    }
+    return;
+  }
+
+  if (stage.classList.contains("is-revealed")) return;
+  void stage.offsetHeight;
+  stage.classList.add("is-revealed");
+  if (!skeleton) return;
+
+  const dur = readCssMs("--reveal-dur", 400);
+  skelTimers.set(
+    stage,
+    window.setTimeout(() => {
+      skelTimers.delete(stage);
+      skeleton.classList.remove("is-pulsing");
+      skeleton.hidden = true;
+    }, dur + 20)
+  );
+}
+
+export function revealStagger(block) {
+  if (!block) return;
+  block.classList.remove("is-hiding");
+  if (prefersReducedMotion()) {
+    block.classList.add("is-shown");
+    return;
+  }
+  block.classList.remove("is-shown");
+  void block.offsetHeight;
+  block.classList.add("is-shown");
+}
+
+export function hideStagger(block) {
+  if (!block) return;
+  block.classList.remove("is-shown", "is-hiding");
+}
+
+export function reorderChildren(container, nextNodes) {
+  if (!container) return;
+  const needsReorder = nextNodes.some((node, idx) => container.children[idx] !== node);
+  if (!needsReorder) return;
+
+  const canAnimate =
+    !prefersReducedMotion() &&
+    container.isConnected &&
+    !container.hidden &&
+    !container.closest("[hidden]") &&
+    container.children.length > 0 &&
+    typeof container.children[0].getBoundingClientRect === "function";
+
+  const prevTops = new Map();
+  if (canAnimate) {
+    for (const child of container.children) {
+      if (nextNodes.includes(child)) {
+        prevTops.set(child, child.getBoundingClientRect().top);
+      }
+    }
+  }
+
+  for (const child of prevTops.keys()) {
+    const prevTimer = reorderTimers.get(child);
+    if (prevTimer) {
+      window.clearTimeout(prevTimer);
+      reorderTimers.delete(child);
+    }
+    child.style.transition = "none";
+    child.style.transform = "";
+  }
+
+  nextNodes.forEach((node, idx) => {
+    if (container.children[idx] !== node) {
+      container.insertBefore(node, container.children[idx] ?? null);
+    }
+  });
+
+  if (!canAnimate || prevTops.size === 0) return;
+
+  const moved = [];
+  for (const [child, prevTop] of prevTops) {
+    const dy = prevTop - child.getBoundingClientRect().top;
+    if (Math.abs(dy) >= 0.5) {
+      child.style.transition = "none";
+      child.style.transform = `translateY(${dy}px)`;
+      moved.push(child);
+    } else {
+      child.style.transition = "";
+    }
+  }
+  if (moved.length === 0) return;
+
+  void container.offsetHeight;
+  const dur = readCssMs("--reorder-dur", 260);
+  for (const child of moved) {
+    child.style.transition = "transform var(--reorder-dur) var(--reorder-ease)";
+    child.style.transform = "";
+    reorderTimers.set(
+      child,
+      window.setTimeout(() => {
+        reorderTimers.delete(child);
+        child.style.transition = "";
+      }, dur + 20)
+    );
+  }
 }

@@ -1,7 +1,7 @@
 # NetSwitch | Author: itznan | 2026
 [package]
 name = "netswitch"
-version = "0.1.1"
+version = "0.1.2"
 description = "Detect network adapters, toggle them, and choose your preferred internet route on Windows 11."
 authors = ["itznan"]
 edition = "2021"

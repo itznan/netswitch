@@ -1,7 +1,7 @@
 // NetSwitch | Author: itznan | 2026
 
 import { api } from "./api.js";
-import { cancelStream, populateMatrix, setPopDigits, streamText } from "./transitions.js";
+import { cancelStream, populateMatrix, setPopDigits, streamText, swapText } from "./transitions.js";
 
 export function createSpeedtestController({ showError, clearError, announce, getAdapters }) {
   const panel = document.getElementById("speedtest-panel");
@@ -15,6 +15,7 @@ export function createSpeedtestController({ showError, clearError, announce, get
   const runToolbarBtn = document.getElementById("btn-speedtest");
   const stopBtn = document.getElementById("btn-speedtest-stop");
   const installBtn = document.getElementById("btn-speedtest-install");
+  const installLabel = document.getElementById("speedtest-install-label");
   const closeBtn = document.getElementById("btn-speedtest-close");
 
   populateMatrix(loader);
@@ -172,19 +173,19 @@ export function createSpeedtestController({ showError, clearError, announce, get
     if (installing || running) return;
     installing = true;
     installBtn.disabled = true;
-    installBtn.textContent = "Installing...";
+    swapText(installLabel, "Installing...");
     showMeta("Installing Ookla.Speedtest.CLI via WinGet...", true);
     setControls({ isRunning: false, needsInstall: true });
     try {
       await api.installSpeedtestCli();
       installing = false;
       installBtn.disabled = false;
-      installBtn.textContent = "Install Speedtest CLI";
+      swapText(installLabel, "Install Speedtest CLI", { animate: false });
       await start();
     } catch (err) {
       installing = false;
       installBtn.disabled = false;
-      installBtn.textContent = "Install Speedtest CLI";
+      swapText(installLabel, "Install Speedtest CLI");
       showMeta("Speedtest CLI installation failed", true);
       setControls({ isRunning: false, needsInstall: true });
       showError(err.message);

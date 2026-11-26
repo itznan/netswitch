@@ -8,6 +8,7 @@ import { closeDropdown, initAllMatrices, openDropdown } from "./transitions.js";
 
 const state = {
   adapters: [],
+  hasLoaded: false,
   showVirtual: false,
   busyGuids: new Map(),
   expandedGuids: new Set(),
@@ -31,7 +32,6 @@ const refreshIcon = document.getElementById("refresh-icon");
 const headerMenuBtn = document.getElementById("btn-header-menu");
 const headerMenu = document.getElementById("header-menu");
 const menuVirtualBtn = document.getElementById("menu-toggle-virtual");
-const menuVirtualCheck = document.getElementById("menu-virtual-check");
 const announcer = document.getElementById("live-announcer");
 let copyTimer = null;
 
@@ -46,8 +46,7 @@ function render() {
   }
   headerMenuBtn.setAttribute("aria-expanded", String(headerOpen));
   menuVirtualBtn.setAttribute("aria-checked", String(state.showVirtual));
-  menuVirtualCheck.textContent = state.showVirtual ? "✓" : "";
-  headerLoader.hidden = !state.globalBusyLabel && (state.adapters.length > 0 || state.loadFailed);
+  headerLoader.hidden = !state.globalBusyLabel && (state.hasLoaded || state.loadFailed);
   renderAdapters(listEl, emptyEl, summaryEl, footerEl, state);
 }
 
@@ -104,6 +103,7 @@ function clearError() {
 function applyAdapters(adapters) {
   state.adapters = adapters;
   state.loadFailed = false;
+  state.hasLoaded = true;
   render();
 }
 
@@ -151,6 +151,7 @@ async function refreshAdapters(manual = false) {
   } catch (err) {
     if (state.generation !== gen) return;
     if (state.adapters.length === 0) state.loadFailed = true;
+    state.hasLoaded = true;
     showError(err.message);
     render();
   } finally {

@@ -1,27 +1,96 @@
 /* NetSwitch | Author: itznan | 2026 */
-:root {
+/* OKLCH palette anchored to brand #8cc4f0 (L=0.798, C=0.086, H=242.8), chroma scaled proportionally & sRGB-mapped */
+:root,
+[data-theme="dark"] {
   color-scheme: dark;
   --font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
 
-  --bg: #1c1c1e;
-  --surface: #242427;
-  --surface-hover: #2a2a2e;
-  --surface-menu: #2c2c30;
-  --divider: #323236;
+  /* Brand & Primary scale (H=242.8) */
+  --brand: #8cc4f0;
+  --p-50: #edf7fe;
+  --p-100: #d8ebfa;
+  --p-200: #b5d9f7;
+  --p-300: #8ac2ed;
+  --p-400: #5ca9e3;
+  --p-500: #2f8ecd;
+  --p-600: #006faa;
+  --p-700: #005a8c;
+  --p-800: #00446a;
+  --p-900: #002c47;
+  --p-950: #00182a;
 
-  --text-primary: #f2f2f3;
-  --text-secondary: #a1a1a8;
+  /* Neutral scale (H=242.8, C=0.012) */
+  --n-50: #eef6fd;
+  --n-100: #e1e9ef;
+  --n-200: #ced5dc;
+  --n-300: #b4bcc2;
+  --n-400: #9ba3a9;
+  --n-500: #80878d;
+  --n-600: #636a6f;
+  --n-700: #50565c;
+  --n-800: #3a4146;
+  --n-900: #242a2e;
+  --n-950: #11171b;
 
-  --accent: #8cc4f0;
-  --accent-hover: #a5d3f5;
-  --accent-text: #141619;
-  --success: #6ccb5f;
-  --danger: #e06c64;
-  --danger-hover: #eb8079;
-  --error-bg: #2a1d1e;
-  --scrim: rgba(0, 0, 0, 0.56);
+  /* Status scales: Success (H=145), Warning (H=75), Error (H=25) */
+  --s-300: #88cf8a;
+  --s-400: #57bb5e;
+  --s-700: #006818;
+  --s-900: #003307;
+
+  --w-300: #e7af5c;
+  --w-400: #d79100;
+  --w-700: #734c00;
+  --w-900: #3a2400;
+
+  --e-300: #fe9b93;
+  --e-400: #f5746d;
+  --e-700: #9b1e22;
+  --e-900: #4f0a0d;
+
+  /* Semantic tokens (Dark) */
+  --bg: var(--n-950);
+  --surface: var(--n-900);
+  --surface-hover: var(--n-800);
+  --surface-menu: var(--n-900);
+
+  --text: var(--n-100);
+  --text-muted: var(--n-300);
+  --text-disabled: var(--n-400);
+
+  --primary: var(--p-400);
+  --primary-hover: var(--p-300);
+  --primary-soft-bg: var(--p-900);
+  --primary-soft-text: var(--p-200);
+  --primary-disabled-bg: var(--p-800);
+  --primary-disabled-border: var(--p-700);
+  --primary-disabled-text: var(--p-100);
+  --on-primary: var(--n-950);
+
+  --border: var(--n-700);
+  --input-border: var(--n-500);
+  --focus: var(--p-400);
+  --link: var(--p-300);
+
+  --success: var(--s-300);
+  --success-bg: var(--s-900);
+  --success-border: var(--s-700);
+
+  --warning: var(--w-300);
+  --warning-bg: var(--w-900);
+  --warning-border: var(--w-700);
+
+  --error: var(--e-300);
+  --error-bg: var(--e-900);
+  --error-border: var(--e-400);
+  --error-solid: var(--e-400);
+  --error-solid-hover: var(--e-300);
+
+  --scrim: rgba(17, 23, 27, 0.68);
+  --shadow-popover: 0 8px 24px rgba(17, 23, 27, 0.45);
+  --shadow-dialog: 0 16px 40px rgba(17, 23, 27, 0.56);
 
   --radius: 8px;
   --radius-control: 6px;

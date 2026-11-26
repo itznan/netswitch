@@ -1,6 +1,15 @@
 // NetSwitch | Author: itznan | 2026
 
-import { closeDropdown, openDropdown, populateMatrix } from "./transitions.js";
+import {
+  closeDropdown,
+  hideStagger,
+  openDropdown,
+  populateMatrix,
+  reorderChildren,
+  revealSkeleton,
+  revealStagger,
+  swapText,
+} from "./transitions.js";
 
 const TYPE_SVG = {
   Ethernet: `<rect x="3" y="4" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 14v3M13 14v3M5.5 17h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>`,
@@ -87,7 +96,7 @@ function createRow(guid) {
   const iconWrap = el("span", "type-icon");
   const summary = el("span", "row-summary");
   const titleLine = el("span", "row-title-line");
-  const nameEl = el("span", "adapter-name");
+  const nameEl = el("span", "adapter-name t-text-swap");
   const activeLabel = el("span", "active-label", "Active");
   activeLabel.hidden = true;
 
@@ -97,11 +106,11 @@ function createRow(guid) {
   matrix.setAttribute("data-variant", "scan");
   matrix.setAttribute("aria-hidden", "true");
   populateMatrix(matrix);
-  const busyText = el("span", "");
+  const busyText = el("span", "t-shimmer");
   busyEl.append(matrix, busyText);
 
   titleLine.append(nameEl, activeLabel, busyEl);
-  const metaEl = el("span", "adapter-meta");
+  const metaEl = el("span", "adapter-meta t-text-swap");
   summary.append(titleLine, metaEl);
   trigger.append(chevron, iconWrap, summary);
 
@@ -155,10 +164,12 @@ function createRow(guid) {
     copyBtn.dataset.action = "copy-val";
     copyBtn.dataset.guid = guid;
     copyBtn.dataset.field = field;
+    const copyText = el("span", "t-text-swap");
+    copyBtn.append(copyText);
     const staticVal = el("span", "detail-value");
     cell.append(keyEl, copyBtn, staticVal);
     drawer.append(cell);
-    detailRefs[field] = { label, copyBtn, staticVal };
+    detailRefs[field] = { label, copyBtn, copyText, staticVal };
   }
 
   accInner.append(drawer);
@@ -191,6 +202,7 @@ function syncRow(row, adapter, { busyLabel, copiedHere, isExpanded, isMenuOpen, 
   const r = row._refs;
   const sig = JSON.stringify([adapter, busyLabel, copiedHere, isExpanded, isMenuOpen, menuUp]);
   if (row.dataset.sig === sig) return;
+  const animateText = Boolean(row.dataset.sig);
 
   row.className = `adapter-row t-acc${adapter.isActiveRoute ? " is-active" : ""}${!adapter.enabled ? " is-disabled" : ""}`;
   row.dataset.open = String(isExpanded);
@@ -204,14 +216,15 @@ function syncRow(row, adapter, { busyLabel, copiedHere, isExpanded, isMenuOpen, 
     r.iconWrap.replaceChildren(makeSvg(TYPE_SVG[adapter.adapterType] ?? TYPE_SVG.Ethernet, 18));
   }
 
-  r.nameEl.textContent = adapter.name;
+  swapText(r.nameEl, adapter.name, { animate: animateText });
   r.nameEl.title = adapter.name;
   r.activeLabel.hidden = !adapter.isActiveRoute;
   r.busyEl.hidden = !busyLabel;
   r.busyText.textContent = busyLabel;
+  r.busyText.dataset.text = busyLabel;
 
   const metaText = formatMetaLine(adapter);
-  r.metaEl.textContent = metaText;
+  swapText(r.metaEl, metaText, { animate: animateText });
   r.metaEl.title = metaText;
 
   const showUse = adapter.enabled && adapter.connected && !adapter.isActiveRoute;
@@ -268,10 +281,13 @@ function syncRow(row, adapter, { busyLabel, copiedHere, isExpanded, isMenuOpen, 
     const ref = r.detailRefs[field];
     const copyable = value !== "None" && value !== "Unavailable";
     const isCopied = copiedHere === `${adapter.guid}:${field}`;
+    const wasCopyHidden = ref.copyBtn.hidden;
     ref.copyBtn.hidden = !copyable;
     ref.staticVal.hidden = copyable;
     if (copyable) {
-      ref.copyBtn.textContent = isCopied ? "Copied" : value;
+      swapText(ref.copyText, isCopied ? "Copied" : value, {
+        animate: animateText && isExpanded && !wasCopyHidden,
+      });
       ref.copyBtn.className = `detail-copy${isCopied ? " is-copied" : ""}`;
       ref.copyBtn.dataset.copy = value;
       ref.copyBtn.title = `Copy ${ref.label}: ${value}`;
@@ -285,6 +301,22 @@ function syncRow(row, adapter, { busyLabel, copiedHere, isExpanded, isMenuOpen, 
 }
 
 export function renderAdapters(listEl, emptyEl, summaryEl, footerEl, state) {
+  const stageEl = document.getElementById("adapter-stage");
+  const skeletonEl = document.getElementById("adapter-skeleton");
+
+  if (state.hasLoaded === false && !state.loadFailed) {
+    swapText(summaryEl, state.globalBusyLabel || "Scanning...");
+    footerEl.hidden = true;
+    emptyEl.hidden = true;
+    if (stageEl) {
+      stageEl.hidden = false;
+      stageEl.classList.remove("is-revealed");
+    }
+    listEl.hidden = false;
+    if (skeletonEl) skeletonEl.hidden = false;
+    return;
+  }
+
   const visible = state.showVirtual ? state.adapters : state.adapters.filter((a) => !a.isVirtual);
   const connected = visible.filter((a) => a.enabled && a.connected).length;
   const nextSummary = state.globalBusyLabel
@@ -292,15 +324,16 @@ export function renderAdapters(listEl, emptyEl, summaryEl, footerEl, state) {
     : state.loadFailed
       ? "Unavailable"
       : `${connected} of ${visible.length} connected`;
-  if (summaryEl.textContent !== nextSummary) {
-    summaryEl.textContent = nextSummary;
-  }
+  swapText(summaryEl, nextSummary);
 
   footerEl.hidden = !visible.some((a) => !a.enabled);
 
   if (visible.length === 0 && !state.loadFailed) {
     listEl.replaceChildren();
     listEl.hidden = true;
+    if (stageEl) stageEl.hidden = true;
+    revealSkeleton(stageEl, skeletonEl, { animate: false });
+    const wasEmptyHidden = emptyEl.hidden;
     emptyEl.hidden = false;
     const onlyVirtualHidden = !state.showVirtual && state.adapters.some((a) => a.isVirtual);
     document.getElementById("empty-title").textContent = onlyVirtualHidden
@@ -310,10 +343,13 @@ export function renderAdapters(listEl, emptyEl, summaryEl, footerEl, state) {
       ? "Only virtual adapters exist right now. You can show them from the ⋯ menu."
       : "Windows did not report any active or disabled adapters. Click Refresh to scan again.";
     document.getElementById("btn-empty-show-virtual").hidden = !onlyVirtualHidden;
+    if (wasEmptyHidden) revealStagger(emptyEl);
     return;
   }
 
   listEl.hidden = state.loadFailed && visible.length === 0;
+  if (stageEl) stageEl.hidden = listEl.hidden;
+  hideStagger(emptyEl);
   emptyEl.hidden = true;
   const existing = new Map([...listEl.children].map((node) => [node.dataset.guid, node]));
   const nextNodes = [];
@@ -334,7 +370,6 @@ export function renderAdapters(listEl, emptyEl, summaryEl, footerEl, state) {
   for (const [guid, node] of existing) {
     if (!visible.some((a) => a.guid === guid)) node.remove();
   }
-  nextNodes.forEach((node, idx) => {
-    if (listEl.children[idx] !== node) listEl.insertBefore(node, listEl.children[idx] ?? null);
-  });
+  reorderChildren(listEl, nextNodes);
+  revealSkeleton(stageEl, skeletonEl, { animate: !listEl.hidden });
 }

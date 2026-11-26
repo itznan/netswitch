@@ -20,7 +20,7 @@ Author: **itznan** · Year: **2026** · License: [MIT](LICENSE)
 - **Integrated Speed Test CLI** — Streams live **Ookla Speedtest CLI** (`speedtest.exe -f jsonl`) ping/jitter, download, upload, packet loss, and IP results with cancellation support and one-click WinGet installation fallback (`Ookla.Speedtest.CLI`).
 - **System Tray Quick-Switcher** — Switch active routes, enable all adapters, reset metrics, flush DNS, or hide/reopen the window right from the tray.
 - **Overflow Utilities (`⋯`)** — Toggle virtual adapter visibility, **Enable all**, **Reset to automatic priority**, and **Flush DNS** (`DnsFlushResolverCache`).
-- **Windows 11 Fluent Dark UI** — Flat `#1C1C1E` / `#242427` styling, WebView2 GPU rasterization (`--enable-gpu-rasterization`), reduced-motion-safe CSS transitions, zero remote runtime dependencies, and embedded `requireAdministrator` + Common Controls v6 manifest.
+- **Windows 11 Fluent Dark UI** — Flat `#11171B` / `#242A2E` OKLCH dark palette, WebView2 GPU rasterization (`--enable-gpu-rasterization`), reduced-motion-safe CSS transitions, zero remote runtime dependencies, and embedded `requireAdministrator` + Common Controls v6 manifest.
 
 ---
 

@@ -1,6 +1,6 @@
 <!-- NetSwitch | Author: itznan | 2026 -->
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,7 +17,7 @@
           <h1>NetSwitch</h1>
           <div class="header-status-line">
             <div id="header-loader" class="t-matrix" data-variant="scan" aria-hidden="true" hidden></div>
-            <span id="adapter-summary" class="header-summary">Scanning...</span>
+            <span id="adapter-summary" class="header-summary t-text-swap">Scanning...</span>
           </div>
         </div>
 
@@ -63,12 +63,16 @@
               <button
                 type="button"
                 id="menu-toggle-virtual"
-                class="menu-item"
+                class="menu-item t-check"
                 role="menuitemcheckbox"
                 aria-checked="false"
               >
                 <span>Show virtual adapters</span>
-                <span id="menu-virtual-check" class="menu-check" aria-hidden="true"></span>
+                <span id="menu-virtual-check" class="menu-check t-check-box" aria-hidden="true">
+                  <svg width="10" height="10" viewBox="0 0 10.1668 10.1668" fill="none">
+                    <path d="M1 5.52L3.92 9.17L9.17 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
               </button>
               <div class="menu-sep" role="separator"></div>
               <button type="button" id="btn-enable-all" class="menu-item" role="menuitem">Enable all</button>
@@ -81,7 +85,14 @@
 
       <main class="app-main">
         <div id="error-banner" class="error-bar" role="alert" hidden>
-          <p id="error-message" class="error-text"></p>
+          <div class="error-content">
+            <svg class="error-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M8 4.75v3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="8" cy="11.25" r="0.85" fill="currentColor"/>
+            </svg>
+            <p id="error-message" class="error-text"></p>
+          </div>
           <div class="error-actions">
             <button type="button" id="btn-retry" class="btn">Try again</button>
             <button type="button" id="btn-dismiss-error" class="btn">Dismiss</button>
@@ -95,7 +106,7 @@
               <p id="speedtest-meta" class="speedtest-meta">Selecting nearest Speedtest server...</p>
             </div>
             <div class="speedtest-actions">
-              <button type="button" id="btn-speedtest-install" class="btn btn-primary" hidden>Install Speedtest CLI</button>
+              <button type="button" id="btn-speedtest-install" class="btn btn-primary" hidden><span id="speedtest-install-label" class="t-text-swap">Install Speedtest CLI</span></button>
               <button type="button" id="btn-speedtest-stop" class="btn" hidden>Stop</button>
               <button
                 type="button"
@@ -134,12 +145,36 @@
           <p id="speedtest-extra" class="speedtest-footnote" hidden></p>
         </section>
 
-        <section id="adapter-list" class="adapter-list" aria-label="Network adapters"></section>
+        <div id="adapter-stage" class="t-skel">
+          <div id="adapter-skeleton" class="adapter-list t-skel-skeleton is-pulsing" aria-hidden="true">
+            <div class="skeleton-row">
+              <div class="skeleton-left">
+                <span class="skeleton-icon t-skel-bar"></span>
+                <div class="skeleton-lines">
+                  <span class="skeleton-line skeleton-line--title t-skel-bar"></span>
+                  <span class="skeleton-line skeleton-line--meta t-skel-bar"></span>
+                </div>
+              </div>
+              <span class="skeleton-pill t-skel-bar"></span>
+            </div>
+            <div class="skeleton-row">
+              <div class="skeleton-left">
+                <span class="skeleton-icon t-skel-bar"></span>
+                <div class="skeleton-lines">
+                  <span class="skeleton-line skeleton-line--title t-skel-bar"></span>
+                  <span class="skeleton-line skeleton-line--meta t-skel-bar"></span>
+                </div>
+              </div>
+              <span class="skeleton-pill t-skel-bar"></span>
+            </div>
+          </div>
+          <section id="adapter-list" class="adapter-list t-skel-content" aria-label="Network adapters"></section>
+        </div>
 
-        <section id="empty-state" class="empty-panel" hidden>
-          <h2 id="empty-title">No physical network adapters found</h2>
-          <p id="empty-desc">Only virtual adapters exist right now, or Windows did not report any adapters.</p>
-          <div class="empty-actions">
+        <section id="empty-state" class="empty-panel t-stagger" hidden>
+          <h2 id="empty-title" class="t-stagger-line t-stagger-line--1">No physical network adapters found</h2>
+          <p id="empty-desc" class="t-stagger-line t-stagger-line--2">Only virtual adapters exist right now, or Windows did not report any adapters.</p>
+          <div class="empty-actions t-stagger-line t-stagger-line--3">
             <button type="button" id="btn-empty-show-virtual" class="btn btn-primary">Show virtual adapters</button>
             <button type="button" id="btn-empty-refresh" class="btn">Refresh</button>
           </div>
