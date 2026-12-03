@@ -19,7 +19,7 @@ p a {
   justify-content: center;
   gap: var(--space-1);
   height: 32px;
-  padding: 0 12px;
+  padding: 0 14px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -29,15 +29,18 @@ p a {
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, opacity 120ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease,
+    opacity 140ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn:hover:not(:disabled) {
   background: var(--surface-hover);
   border-color: var(--input-border);
+  transform: translateY(-1px);
 }
 
 .btn:active:not(:disabled) {
+  transform: translateY(0);
   opacity: 0.9;
 }
 
@@ -49,10 +52,21 @@ p a {
 }
 
 .btn-primary {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--on-primary);
+  background: linear-gradient(180deg, var(--p-300), var(--p-500));
+  border-color: var(--p-500);
+  color: #ffffff;
   font-weight: 600;
+  box-shadow: 0 1px 6px rgba(47, 142, 205, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--p-200), var(--p-400));
+  border-color: var(--p-400);
+  box-shadow: 0 2px 10px rgba(47, 142, 205, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn-primary:active:not(:disabled) {
+  box-shadow: 0 1px 4px rgba(47, 142, 205, 0.3);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -262,6 +276,7 @@ p a {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
   padding: var(--space-2);
   display: flex;
   flex-direction: column;
@@ -302,16 +317,19 @@ p a {
 }
 
 .speed-progress-track {
-  height: 2px;
+  height: 4px;
   width: 100%;
-  background: var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--n-800);
   overflow: hidden;
 }
 
 .speed-progress-fill {
   height: 100%;
   width: 100%;
-  background: var(--primary);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--p-500), var(--p-300));
+  box-shadow: 0 0 8px rgba(92, 169, 227, 0.5);
   transform-origin: left center;
   transform: scaleX(0);
   transition: transform 180ms linear;
@@ -329,6 +347,10 @@ p a {
   flex-direction: column;
   gap: 4px;
   min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--n-800) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
 }
 
 .speed-label {
@@ -368,8 +390,8 @@ p a {
 .adapter-row {
   position: relative;
   contain: layout style;
-  border-bottom: 1px solid var(--border);
-  transition: background-color 120ms ease;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  transition: background-color 140ms ease;
 }
 
 .adapter-row:has(.t-dropdown.is-open, .t-dropdown.is-closing) {
@@ -391,6 +413,10 @@ p a {
   background: var(--surface-hover);
 }
 
+.adapter-row.is-active {
+  background: linear-gradient(90deg, rgba(92, 169, 227, 0.07), transparent 42%);
+}
+
 .adapter-row.is-active::before {
   content: "";
   position: absolute;
@@ -399,7 +425,8 @@ p a {
   bottom: 10px;
   width: 3px;
   border-radius: 2px;
-  background: var(--primary);
+  background: linear-gradient(180deg, var(--p-300), var(--p-500));
+  box-shadow: 0 0 8px rgba(92, 169, 227, 0.55);
 }
 
 .row-bar {
@@ -478,9 +505,14 @@ p a {
 }
 
 .active-label {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--success);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--success) 38%, transparent);
   flex-shrink: 0;
 }
 
@@ -512,14 +544,15 @@ p a {
 /* Switch */
 .switch {
   position: relative;
-  width: 40px;
-  height: 20px;
+  width: 42px;
+  height: 22px;
   padding: 0;
   border-radius: var(--radius-pill);
   border: 1px solid var(--input-border);
-  background: transparent;
+  background: color-mix(in srgb, var(--n-800) 70%, transparent);
   cursor: pointer;
   flex-shrink: 0;
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .switch:hover:not(:disabled) {
@@ -527,13 +560,14 @@ p a {
 }
 
 .switch[aria-checked="true"] {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: linear-gradient(180deg, var(--p-400), var(--p-500));
+  border-color: var(--p-500);
+  box-shadow: 0 0 10px rgba(92, 169, 227, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .switch[aria-checked="true"]:hover:not(:disabled) {
-  background: var(--primary-hover);
-  border-color: var(--primary-hover);
+  background: linear-gradient(180deg, var(--p-300), var(--p-400));
+  border-color: var(--p-400);
 }
 
 .switch:disabled {
@@ -545,11 +579,12 @@ p a {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: var(--radius-pill);
   background: var(--text);
-  transition: background-color 140ms ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: background-color 140ms ease, box-shadow 140ms ease;
 }
 
 .switch[aria-checked="true"] .switch-thumb {
@@ -735,13 +770,18 @@ p a {
   max-width: 420px;
   contain: layout style;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   border-radius: var(--radius);
   box-shadow: var(--shadow-dialog);
-  padding: 20px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.modal-backdrop {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .modal-dialog h2 {
@@ -765,13 +805,20 @@ p a {
 
 .field-input {
   width: 100%;
-  padding: 8px 10px;
+  padding: 8px 12px;
   border-radius: var(--radius-control);
   border: 1px solid var(--input-border);
   background: var(--bg);
   color: var(--text);
   font-family: inherit;
   font-size: 14px;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent);
 }
 
 .field-error {

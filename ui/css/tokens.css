@@ -88,12 +88,16 @@
   --error-solid: var(--e-400);
   --error-solid-hover: var(--e-300);
 
-  --scrim: rgba(17, 23, 27, 0.68);
-  --shadow-popover: 0 8px 24px rgba(17, 23, 27, 0.45);
-  --shadow-dialog: 0 16px 40px rgba(17, 23, 27, 0.56);
+  --scrim: rgba(9, 14, 18, 0.72);
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.6), 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(140, 196, 240, 0.03);
 
-  --radius: 8px;
-  --radius-control: 6px;
+  --bg-glow-1: rgba(47, 142, 205, 0.14);
+  --bg-glow-2: rgba(87, 187, 94, 0.05);
+
+  --radius: 12px;
+  --radius-control: 8px;
   --radius-pill: 9999px;
 
   --space-1: 8px;

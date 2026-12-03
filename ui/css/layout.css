@@ -20,6 +20,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(560px 340px at 18% -8%, var(--bg-glow-1), transparent 70%),
+    radial-gradient(640px 400px at 92% 4%, var(--bg-glow-2), transparent 72%);
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+}
+
 .app-shell {
   display: flex;
   flex-direction: column;
@@ -39,6 +55,8 @@ body {
   justify-content: space-between;
   gap: var(--space-2);
   flex-shrink: 0;
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
 }
 
 .header-identity {
@@ -55,6 +73,10 @@ body {
   font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--text);
+  background: linear-gradient(92deg, var(--text) 55%, var(--primary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .header-summary {
@@ -76,11 +98,24 @@ body {
   flex: 1 1 auto;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  scrollbar-color: color-mix(in srgb, var(--border) 70%, transparent) transparent;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding-bottom: var(--space-1);
+  padding: 2px var(--space-1) var(--space-1) 2px;
+}
+
+.app-main::-webkit-scrollbar {
+  width: 8px;
+}
+
+.app-main::-webkit-scrollbar-thumb {
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.app-main::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .adapter-list {
@@ -89,6 +124,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
 }
 
 .app-footer {
