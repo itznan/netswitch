@@ -37,6 +37,7 @@ export const api = {
   renameAdapter: (guid, newName) => callCommand("rename_adapter", { guid, newName }),
   renewDhcp: (guid) => callCommand("renew_dhcp", { guid }),
   flushDns: () => callCommand("flush_dns"),
+  forgetWifi: (profileName) => callCommand("forget_wifi", { profileName }),
   runSpeedtest: (ip = null) => callCommand("run_speedtest", { ip }),
   cancelSpeedtest: () => callCommand("cancel_speedtest"),
   installSpeedtestCli: () => callCommand("install_speedtest_cli"),

@@ -5,6 +5,7 @@ use crate::network::list::{connect_wmi, list_adapters_sync, query_wmi_adapters, 
 use crate::network::model::{normalize_guid, validate_adapter_name};
 use crate::network::priority::set_preferred_route_sync;
 use serde::{Deserialize, Serialize};
+use std::process::Command;
 use std::thread;
 use std::time::Duration;
 use wmi::WMIConnection;
@@ -166,4 +167,17 @@ pub fn use_only_this_sync(raw_guid: &str) -> Result<(), AppError> {
         invoke_wmi_method(&wmi_con, row, "Disable", ())?;
     }
     Ok(())
+}
+
+pub fn forget_wifi_profile(profile_name: &str) -> Result<(), AppError> {
+    let output = Command::new("netsh")
+        .args(&["wifi", "delete", "profile", profile_name])
+        .output()
+        .map_err(|e| AppError::generic(format!("failed to run netsh: {e}")))?;
+    if output.status.success() {
+        Ok(())
+    } else {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        Err(AppError::generic(format!("netsh failed: {stderr}")))
+    }
 }

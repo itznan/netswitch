@@ -13,6 +13,7 @@ use crate::network::toggle::{
     enable_all_sync, rename_adapter_sync, set_adapter_enabled_sync, use_only_this_sync,
 };
 use crate::tray::refresh_tray_menu;
+use crate::error::AppError;
 use tauri::async_runtime::spawn_blocking;
 use tauri::AppHandle;
 use windows::core::w;
@@ -136,6 +137,14 @@ pub fn cancel_speedtest() -> Result<(), AppError> {
 #[tauri::command]
 pub async fn install_speedtest_cli() -> Result<(), AppError> {
     run_blocking("install Ookla Speedtest CLI", install_speedtest_cli_sync).await
+}
+
+#[tauri::command]
+pub async fn forget_wifi(app: AppHandle, profile_name: String) -> Result<(), AppError> {
+    run_blocking("forget Wi-Fi profile", move || -> Result<(), AppError> {
+        forget_wifi_profile(&profile_name)
+    })
+    .await
 }
 
 #[tauri::command]
